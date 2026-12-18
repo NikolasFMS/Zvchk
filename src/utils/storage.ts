@@ -41,6 +41,7 @@ export const DEFAULT_PREFS: SavedPreferences = {
     useDoubleSound: true,
     timerSeconds: 13,
   },
+  usedDeckCardIds: [],
 };
 
 export function loadSettings(): AppSettings {
@@ -74,12 +75,16 @@ export function loadPreferences(): SavedPreferences {
       Array.isArray(parsed.players) && parsed.players.length >= 3 && parsed.players.length <= 7
         ? parsed.players
         : DEFAULT_PREFS.players;
+    const usedDeckCardIds = Array.isArray(parsed.usedDeckCardIds)
+      ? parsed.usedDeckCardIds.filter((id): id is string => typeof id === 'string')
+      : [];
     return {
       players,
       lastConfig: {
         ...DEFAULT_PREFS.lastConfig,
         ...(parsed.lastConfig || {}),
       },
+      usedDeckCardIds,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -135,17 +140,18 @@ export async function reinstallAppPreservingSaves(
   saveActiveMatch(currentMatch);
 
   const appScopeUrl = new URL('./', window.location.href).href;
-  const appPathPrefix = new URL('./', window.location.href).pathname;
 
-  // 2. Unregister ONLY service workers scoped to THIS app
+  // 2. Unregister ONLY service workers scoped strictly to THIS app's exact URL
   if ('serviceWorker' in navigator) {
     try {
       const registrations = await navigator.serviceWorker.getRegistrations();
       await Promise.all(
         registrations
           .filter((reg) => {
-            const scope = reg.scope;
-            return scope === appScopeUrl || scope.endsWith(appPathPrefix);
+            if (reg.scope === appScopeUrl) return true;
+            const scriptUrl =
+              reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || '';
+            return scriptUrl.startsWith(appScopeUrl);
           })
           .map((reg) => reg.unregister())
       );
@@ -154,17 +160,13 @@ export async function reinstallAppPreservingSaves(
     }
   }
 
-  // 3. Delete ONLY Cache Storage buckets owned by ozvuchka-soundbox
+  // 3. Delete ONLY Cache Storage buckets strictly owned by ozvuchka-soundbox-v1
   if ('caches' in window) {
     try {
       const cacheNames = await caches.keys();
       await Promise.all(
         cacheNames
-          .filter(
-            (name) =>
-              name.includes('ozvuchka-soundbox') ||
-              (appPathPrefix !== '/' && name.includes(appPathPrefix.replace(/^\/|\/$/g, '')))
-          )
+          .filter((name) => name.startsWith('ozvuchka-soundbox-v1'))
           .map((name) => caches.delete(name))
       );
     } catch {

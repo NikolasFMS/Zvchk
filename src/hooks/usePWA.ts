@@ -151,10 +151,12 @@ export function useReloadProtection(isProtected: boolean, onBackAttempt?: () => 
       return '';
     };
 
-    // Push a guard history state so mobile swipe-back opens our safe Exit modal instead of leaving
+    // Push a single guard history state so mobile swipe-back opens our safe Exit modal instead of leaving
     const guardState = {ozvuchkaGuard: true};
     try {
-      window.history.pushState(guardState, '');
+      if (!window.history.state?.ozvuchkaGuard) {
+        window.history.pushState(guardState, '');
+      }
     } catch {
       // Ignore in restricted sandbox frames
     }

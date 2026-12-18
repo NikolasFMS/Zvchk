@@ -4,16 +4,18 @@ import {
   ArrowRight,
   Clock,
   Dices,
+  Layers,
   Play,
   Plus,
+  RotateCcw,
   Shuffle,
-  Sparkles,
   Star,
   Trash2,
 } from 'lucide-react';
-import type {FunnyMode, GameConfig, Language, Player} from '../types/game';
+import type {DeckMode, FunnyMode, GameConfig, Language, Player} from '../types/game';
 import {PLAYER_COLORS} from '../data/cards';
 import {getT} from '../data/i18n';
+import {getDeckCounts} from '../utils/gameEngine';
 import {DoubleSoundBadgeIcon} from './BrandArt';
 import {feedback} from '../utils/audioHaptics';
 
@@ -171,7 +173,9 @@ interface SetupModeProps {
   language: Language;
   playerCount: number;
   config: GameConfig;
+  usedDeckCardIds: string[];
   onChangeConfig: (patch: Partial<GameConfig>) => void;
+  onRequestResetDeck: (mode: DeckMode) => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -180,12 +184,15 @@ export const SetupModeScreen: React.FC<SetupModeProps> = ({
   language,
   playerCount,
   config,
+  usedDeckCardIds,
   onChangeConfig,
+  onRequestResetDeck,
   onBack,
   onNext,
 }) => {
   const t = getT(language);
   const isThreePlayers = playerCount === 3;
+  const counts = getDeckCounts(usedDeckCardIds);
 
   const modes: Array<{id: FunnyMode; title: string; desc: string}> = [
     {id: 'classic', title: t.modeClassic, desc: t.modeClassicDesc},
@@ -193,78 +200,164 @@ export const SetupModeScreen: React.FC<SetupModeProps> = ({
     {id: 'intermittent', title: t.modeIntermittent, desc: t.modeIntermittentDesc},
   ];
 
+  const handleSelectDeck = (mode: DeckMode) => {
+    feedback.tap();
+    onChangeConfig({deckMode: mode});
+  };
+
   return (
     <main className="animate-screen-enter mx-auto flex w-full max-w-md flex-1 min-h-0 flex-col justify-between px-5 pt-1 pb-safe">
       <div>
         <SetupProgress step={2} />
-        <h1 className="mt-3 font-display text-2xl font-extrabold text-[#142B47] dark:text-[#F4F7FB]">
+        <h1 className="mt-2.5 font-display text-2xl font-extrabold text-[#142B47] dark:text-[#F4F7FB]">
           {t.setupStep2Title}
         </h1>
-        <p className="text-xs font-medium text-[#5A718B] dark:text-[#96AFCB]">
-          {t.setupStep2Sub}
-        </p>
       </div>
 
-      <div className="my-2 flex flex-1 min-h-0 flex-col justify-center gap-3">
-        {/* Deck Selector */}
+      <div className="my-2 flex flex-1 min-h-0 flex-col justify-center gap-2.5">
+        {/* Deck Selector with remaining counter & full-label Reset button */}
         <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              feedback.tap();
-              onChangeConfig({deckMode: 'full'});
+          {/* Full Deck */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSelectDeck('full')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelectDeck('full');
+              }
             }}
-            className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] cursor-pointer ${
+            className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition-all active:scale-[0.98] cursor-pointer ${
               config.deckMode === 'full'
                 ? 'bg-[#142B47] dark:bg-[#4B93D4] border-transparent text-white shadow-md'
                 : 'bg-white dark:bg-[#152840] border-[#142B47]/10 dark:border-white/10 text-[#142B47] dark:text-[#E2ECF7]'
             }`}
           >
-            <Sparkles
-              className={`h-5 w-5 mb-2 ${
-                config.deckMode === 'full' ? 'text-[#F5B23E]' : 'text-[#4B93D4]'
-              }`}
-            />
-            <span className="font-display text-sm font-extrabold">{t.deckFull}</span>
-            <span
-              className={`mt-0.5 text-[11px] font-medium ${
-                config.deckMode === 'full'
-                  ? 'text-white/80'
-                  : 'text-[#607690] dark:text-[#93ADC8]'
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-1">
+                <Layers
+                  className={`h-5 w-5 shrink-0 ${
+                    config.deckMode === 'full' ? 'text-[#F5B23E]' : 'text-[#4B93D4]'
+                  }`}
+                />
+                <span
+                  className={`font-mono-num text-[11px] font-bold whitespace-nowrap ${
+                    config.deckMode === 'full'
+                      ? 'text-white/90'
+                      : 'text-[#5A718B] dark:text-[#96AFCB]'
+                  }`}
+                >
+                  {counts.fullRemaining}/{counts.fullTotal}
+                </span>
+              </div>
+              <div className="font-display text-[13px] sm:text-sm font-extrabold leading-tight">
+                {t.deckFull}
+              </div>
+              <div
+                className={`mt-0.5 text-[11px] font-medium leading-tight ${
+                  config.deckMode === 'full'
+                    ? 'text-white/80'
+                    : 'text-[#607690] dark:text-[#93ADC8]'
+                }`}
+              >
+                {t.deckLeftWord}: {counts.fullRemaining}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={counts.fullUsed === 0}
+              onClick={(e) => {
+                e.stopPropagation();
+                feedback.tap();
+                onRequestResetDeck('full');
+              }}
+              className={`mt-2.5 flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                counts.fullUsed === 0
+                  ? config.deckMode === 'full'
+                    ? 'bg-white/10 text-white/45 cursor-not-allowed'
+                    : 'bg-[#F0F4FA] dark:bg-[#0E1C2E] text-[#96A8BC] dark:text-[#4F6885] cursor-not-allowed'
+                  : config.deckMode === 'full'
+                    ? 'bg-white/20 hover:bg-white/28 text-white active:scale-95 cursor-pointer'
+                    : 'bg-[#EDF2F8] dark:bg-[#203854] text-[#142B47] dark:text-white active:scale-95 cursor-pointer'
               }`}
             >
-              {t.deckFullDesc}
-            </span>
-          </button>
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.deckResetBtn}</span>
+            </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              feedback.tap();
-              onChangeConfig({deckMode: 'kids'});
+          {/* Kids Mode Deck */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => handleSelectDeck('kids')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleSelectDeck('kids');
+              }
             }}
-            className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] cursor-pointer ${
+            className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition-all active:scale-[0.98] cursor-pointer ${
               config.deckMode === 'kids'
                 ? 'bg-[#E8A025] border-transparent text-white shadow-md'
                 : 'bg-white dark:bg-[#152840] border-[#142B47]/10 dark:border-white/10 text-[#142B47] dark:text-[#E2ECF7]'
             }`}
           >
-            <Star
-              className={`h-5 w-5 mb-2 fill-current ${
-                config.deckMode === 'kids' ? 'text-white' : 'text-[#E8A025]'
-              }`}
-            />
-            <span className="font-display text-sm font-extrabold">{t.deckKids}</span>
-            <span
-              className={`mt-0.5 text-[11px] font-medium ${
-                config.deckMode === 'kids'
-                  ? 'text-white/90'
-                  : 'text-[#607690] dark:text-[#93ADC8]'
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-1">
+                <Star
+                  className={`h-5 w-5 shrink-0 fill-current ${
+                    config.deckMode === 'kids' ? 'text-white' : 'text-[#E8A025]'
+                  }`}
+                />
+                <span
+                  className={`font-mono-num text-[11px] font-bold whitespace-nowrap ${
+                    config.deckMode === 'kids'
+                      ? 'text-white/95'
+                      : 'text-[#5A718B] dark:text-[#96AFCB]'
+                  }`}
+                >
+                  {counts.kidsRemaining}/{counts.kidsTotal}
+                </span>
+              </div>
+              <div className="font-display text-[13px] sm:text-sm font-extrabold leading-tight">
+                {t.deckKids}
+              </div>
+              <div
+                className={`mt-0.5 text-[11px] font-medium leading-tight ${
+                  config.deckMode === 'kids'
+                    ? 'text-white/90'
+                    : 'text-[#607690] dark:text-[#93ADC8]'
+                }`}
+              >
+                {t.deckLeftWord}: {counts.kidsRemaining}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={counts.kidsUsed === 0}
+              onClick={(e) => {
+                e.stopPropagation();
+                feedback.tap();
+                onRequestResetDeck('kids');
+              }}
+              className={`mt-2.5 flex min-h-[34px] w-full items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold transition-all whitespace-nowrap ${
+                counts.kidsUsed === 0
+                  ? config.deckMode === 'kids'
+                    ? 'bg-white/15 text-white/55 cursor-not-allowed'
+                    : 'bg-[#F0F4FA] dark:bg-[#0E1C2E] text-[#96A8BC] dark:text-[#4F6885] cursor-not-allowed'
+                  : config.deckMode === 'kids'
+                    ? 'bg-white/25 hover:bg-white/35 text-white active:scale-95 cursor-pointer'
+                    : 'bg-[#EDF2F8] dark:bg-[#203854] text-[#142B47] dark:text-white active:scale-95 cursor-pointer'
               }`}
             >
-              {t.deckKidsDesc}
-            </span>
-          </button>
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.deckResetBtn}</span>
+            </button>
+          </div>
         </div>
 
         {/* Double Sound Tokens Toggle */}

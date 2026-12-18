@@ -17,6 +17,7 @@ import {
   createNewMatch,
   dealRoundAssignments,
   getAllAssignedNumbers,
+  resetUsedDeckCards,
 } from './utils/gameEngine';
 import {feedback} from './utils/audioHaptics';
 import {useOnlineStatus, usePWAInstall, useReloadProtection, useWakeLock} from './hooks/usePWA';
@@ -39,7 +40,9 @@ type ModalIntent =
   | 'exit_home'
   | 'delete_saved'
   | 'replace_saved'
-  | 'reinstall_app';
+  | 'reinstall_app'
+  | 'reset_deck_full'
+  | 'reset_deck_kids';
 
 export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
@@ -155,9 +158,18 @@ export default function App() {
       ...p,
       name: p.name.trim() || (settings.language === 'ru' ? `Игрок ${idx + 1}` : `Player ${idx + 1}`),
     }));
-    setPrefs((prev) => ({...prev, players: cleanPlayers}));
 
-    const newMatch = createNewMatch(cleanPlayers, prefs.lastConfig, firstGuesserIndex);
+    const {match: newMatch, nextPersistedUsedIds} = createNewMatch(
+      cleanPlayers,
+      prefs.lastConfig,
+      firstGuesserIndex,
+      prefs.usedDeckCardIds
+    );
+    setPrefs((prev) => ({
+      ...prev,
+      players: cleanPlayers,
+      usedDeckCardIds: nextPersistedUsedIds,
+    }));
     setSavedMatch(newMatch);
     setScreen(newMatch.screen);
   };
@@ -260,7 +272,16 @@ export default function App() {
   };
 
   const handleContinueAfterResults = () => {
-    updateMatch((m) => applyResolutionAndAdvance(m));
+    if (!savedMatch) return;
+    const {match: nextMatch, nextPersistedUsedIds} = applyResolutionAndAdvance(
+      savedMatch,
+      prefs.usedDeckCardIds
+    );
+    if (nextPersistedUsedIds !== prefs.usedDeckCardIds) {
+      setPrefs((prev) => ({...prev, usedDeckCardIds: nextPersistedUsedIds}));
+    }
+    setSavedMatch(nextMatch);
+    setScreen(nextMatch.screen);
   };
 
   const handlePlayAgain = () => {
@@ -297,6 +318,16 @@ export default function App() {
     } else if (intent === 'reinstall_app') {
       setSettingsOpen(false);
       await reinstallAppPreservingSaves(savedMatch, settings, prefs);
+    } else if (intent === 'reset_deck_full') {
+      setPrefs((prev) => ({
+        ...prev,
+        usedDeckCardIds: resetUsedDeckCards(prev.usedDeckCardIds, 'full'),
+      }));
+    } else if (intent === 'reset_deck_kids') {
+      setPrefs((prev) => ({
+        ...prev,
+        usedDeckCardIds: resetUsedDeckCards(prev.usedDeckCardIds, 'kids'),
+      }));
     }
   };
 
@@ -329,7 +360,21 @@ export default function App() {
                 confirm: t.confirmReinstallAction,
                 tone: 'primary' as const,
               }
-            : null;
+            : modalIntent === 'reset_deck_full'
+              ? {
+                  title: t.confirmResetDeckTitle,
+                  body: t.confirmResetDeckBodyFull,
+                  confirm: t.confirmResetDeckAction,
+                  tone: 'primary' as const,
+                }
+              : modalIntent === 'reset_deck_kids'
+                ? {
+                    title: t.confirmResetDeckTitle,
+                    body: t.confirmResetDeckBodyKids,
+                    confirm: t.confirmResetDeckAction,
+                    tone: 'primary' as const,
+                  }
+                : null;
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F7F9FC] dark:bg-[#0B1624] text-[#142B47] dark:text-[#F4F7FB]">
@@ -394,7 +439,11 @@ export default function App() {
           language={settings.language}
           playerCount={prefs.players.length}
           config={prefs.lastConfig}
+          usedDeckCardIds={prefs.usedDeckCardIds}
           onChangeConfig={updateConfig}
+          onRequestResetDeck={(mode) =>
+            setModalIntent(mode === 'full' ? 'reset_deck_full' : 'reset_deck_kids')
+          }
           onBack={() => setScreen('setup_players')}
           onNext={() => setScreen('setup_timer')}
         />

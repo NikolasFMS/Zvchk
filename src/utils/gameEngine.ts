@@ -8,6 +8,7 @@ import {
 import type {
   ActiveMatch,
   ActorAssignment,
+  DeckMode,
   DoubleSoundState,
   GameConfig,
   Player,
@@ -41,17 +42,50 @@ export function getSoundmakerPlayers(
   return players.filter((_, idx) => idx !== guesserIndex && idx !== directorIndex);
 }
 
+export function getDeckCounts(usedDeckCardIds: string[]) {
+  const usedSet = new Set(usedDeckCardIds);
+  const fullTotal = ALL_CARDS.length;
+  const kidsCards = ALL_CARDS.filter((c) => c.isKids);
+  const kidsTotal = kidsCards.length;
+
+  let fullUsed = 0;
+  for (const card of ALL_CARDS) {
+    if (usedSet.has(card.id)) fullUsed += 1;
+  }
+
+  let kidsUsed = 0;
+  for (const card of kidsCards) {
+    if (usedSet.has(card.id)) kidsUsed += 1;
+  }
+
+  return {
+    fullTotal,
+    fullUsed,
+    fullRemaining: Math.max(0, fullTotal - fullUsed),
+    kidsTotal,
+    kidsUsed,
+    kidsRemaining: Math.max(0, kidsTotal - kidsUsed),
+  };
+}
+
+export function resetUsedDeckCards(usedDeckCardIds: string[], deckMode: DeckMode): string[] {
+  if (deckMode === 'full') return [];
+  const kidsIdSet = new Set(ALL_CARDS.filter((c) => c.isKids).map((c) => c.id));
+  return usedDeckCardIds.filter((id) => !kidsIdSet.has(id));
+}
+
 /**
  * Draws the next card from the deck, reshuffling used cards cleanly if the deck ever runs low.
  */
 function drawCardFromDeck(
   deckOrder: string[],
   usedCardIds: string[],
-  deckMode: 'full' | 'kids',
+  deckMode: DeckMode,
   activeBoardIds: Set<string>
-): {card: SoundCard; nextDeck: string[]; nextUsed: string[]} {
+): {card: SoundCard; nextDeck: string[]; nextUsed: string[]; didReshuffle: boolean} {
   let pool = [...deckOrder];
   let used = [...usedCardIds];
+  let didReshuffle = false;
 
   if (pool.length === 0) {
     const allowed = ALL_CARDS.filter(
@@ -59,11 +93,12 @@ function drawCardFromDeck(
     ).map((c) => c.id);
     pool = shuffleArray(allowed);
     used = [];
+    didReshuffle = true;
   }
 
   const nextId = pool.shift()!;
   const card = CARD_BY_ID[nextId] || ALL_CARDS[0];
-  return {card, nextDeck: pool, nextUsed: used};
+  return {card, nextDeck: pool, nextUsed: used, didReshuffle};
 }
 
 /**
@@ -116,8 +151,9 @@ export function normalizeDoubleSoundOwners(
 export function createNewMatch(
   players: Player[],
   config: GameConfig,
-  firstGuesserIndex: number
-): ActiveMatch {
+  firstGuesserIndex: number,
+  persistedUsedCardIds: string[] = []
+): {match: ActiveMatch; nextPersistedUsedIds: string[]} {
   const sanitizedConfig: GameConfig = {
     ...config,
     // Rulebook page 3: Double Sound tokens are never used in 3-player games
@@ -125,15 +161,32 @@ export function createNewMatch(
   };
 
   const spec = getBoardSideSpec(players.length);
-  const poolIds = shuffleArray(
-    ALL_CARDS.filter((c) => sanitizedConfig.deckMode === 'full' || c.isKids).map((c) => c.id)
-  );
+  const allEligibleIds = ALL_CARDS.filter(
+    (c) => sanitizedConfig.deckMode === 'full' || c.isKids
+  ).map((c) => c.id);
+  const usedSet = new Set(persistedUsedCardIds);
 
+  let remainingDeck = shuffleArray(allEligibleIds.filter((id) => !usedSet.has(id)));
   const boardCards: Record<number, SoundCard> = {};
-  const remainingDeck = [...poolIds];
+  const dealtBoardIds = new Set<string>();
+  let didAutoReshuffle = false;
+
   for (let slot = 1; slot <= 10; slot++) {
+    if (remainingDeck.length === 0) {
+      didAutoReshuffle = true;
+      remainingDeck = shuffleArray(allEligibleIds.filter((id) => !dealtBoardIds.has(id)));
+    }
     const id = remainingDeck.shift()!;
     boardCards[slot] = CARD_BY_ID[id];
+    dealtBoardIds.add(id);
+  }
+
+  const basePersisted = didAutoReshuffle
+    ? resetUsedDeckCards(persistedUsedCardIds, sanitizedConfig.deckMode)
+    : [...persistedUsedCardIds];
+  const nextPersistedSet = new Set(basePersisted);
+  for (const id of dealtBoardIds) {
+    nextPersistedSet.add(id);
   }
 
   const safeGuesser = ((firstGuesserIndex % players.length) + players.length) % players.length;
@@ -147,28 +200,31 @@ export function createNewMatch(
   };
 
   return {
-    id: `match_${Date.now()}`,
-    startedAt: Date.now(),
-    screen: 'round_intro',
-    config: sanitizedConfig,
-    players,
-    round: 1,
-    guesserIndex: safeGuesser,
-    directorIndex,
-    progressPos: 0,
-    frustrationPos: 0,
-    maxFrustration: spec.maxFrustration,
-    doubleSound: initialDouble,
-    unlockedMaxSlot: 10,
-    boardCards,
-    deckOrder: remainingDeck,
-    usedCardIds: [],
-    assignments: [],
-    currentAssignIndex: 0,
-    guessedNumbers: [],
-    mistakeCardNumber: null,
-    lastResolution: null,
-    totalSoundsGuessed: 0,
+    match: {
+      id: `match_${Date.now()}`,
+      startedAt: Date.now(),
+      screen: 'round_intro',
+      config: sanitizedConfig,
+      players,
+      round: 1,
+      guesserIndex: safeGuesser,
+      directorIndex,
+      progressPos: 0,
+      frustrationPos: 0,
+      maxFrustration: spec.maxFrustration,
+      doubleSound: initialDouble,
+      unlockedMaxSlot: 10,
+      boardCards,
+      deckOrder: remainingDeck,
+      usedCardIds: [],
+      assignments: [],
+      currentAssignIndex: 0,
+      guessedNumbers: [],
+      mistakeCardNumber: null,
+      lastResolution: null,
+      totalSoundsGuessed: 0,
+    },
+    nextPersistedUsedIds: Array.from(nextPersistedSet),
   };
 }
 
@@ -336,25 +392,34 @@ export function computeRoundResolution(
 /**
  * Applies the round cleanup and prepares the next round (new cards, new slots, rotated roles).
  */
-export function applyResolutionAndAdvance(match: ActiveMatch): ActiveMatch {
+export function applyResolutionAndAdvance(
+  match: ActiveMatch,
+  persistedUsedCardIds: string[] = []
+): {match: ActiveMatch; nextPersistedUsedIds: string[]} {
   const res = match.lastResolution;
-  if (!res) return match;
+  if (!res) return {match, nextPersistedUsedIds: persistedUsedCardIds};
 
   if (res.outcome === 'victory') {
     return {
-      ...match,
-      progressPos: res.progressAfter,
-      frustrationPos: res.frustrationAfter,
-      totalSoundsGuessed: match.totalSoundsGuessed + res.guessedNumbers.length,
-      screen: 'victory',
+      match: {
+        ...match,
+        progressPos: res.progressAfter,
+        frustrationPos: res.frustrationAfter,
+        totalSoundsGuessed: match.totalSoundsGuessed + res.guessedNumbers.length,
+        screen: 'victory',
+      },
+      nextPersistedUsedIds: persistedUsedCardIds,
     };
   }
 
   if (res.outcome === 'defeat') {
     return {
-      ...match,
-      frustrationPos: res.frustrationAfter,
-      screen: 'defeat',
+      match: {
+        ...match,
+        frustrationPos: res.frustrationAfter,
+        screen: 'defeat',
+      },
+      nextPersistedUsedIds: persistedUsedCardIds,
     };
   }
 
@@ -388,6 +453,8 @@ export function applyResolutionAndAdvance(match: ActiveMatch): ActiveMatch {
   const nextBoardCards = {...match.boardCards};
   let nextDeck = [...match.deckOrder];
   let nextUsed = [...match.usedCardIds];
+  let didAutoReshuffle = false;
+  const newlyDrawnIds: string[] = [];
 
   const slotsToFill = [...res.guessedNumbers, ...res.newlyUnlockedSlots];
   for (const slot of res.guessedNumbers) {
@@ -402,30 +469,51 @@ export function applyResolutionAndAdvance(match: ActiveMatch): ActiveMatch {
     const drawn = drawCardFromDeck(nextDeck, nextUsed, match.config.deckMode, activeBoardIds);
     nextBoardCards[slot] = drawn.card;
     activeBoardIds.add(drawn.card.id);
+    newlyDrawnIds.push(drawn.card.id);
     nextDeck = drawn.nextDeck;
     nextUsed = drawn.nextUsed;
+    if (drawn.didReshuffle) {
+      didAutoReshuffle = true;
+    }
+  }
+
+  const basePersisted = didAutoReshuffle
+    ? resetUsedDeckCards(persistedUsedCardIds, match.config.deckMode)
+    : [...persistedUsedCardIds];
+  const nextPersistedSet = new Set(basePersisted);
+  if (didAutoReshuffle) {
+    for (const card of Object.values(nextBoardCards)) {
+      nextPersistedSet.add(card.id);
+    }
+  } else {
+    for (const id of newlyDrawnIds) {
+      nextPersistedSet.add(id);
+    }
   }
 
   const nextUnlockedMax = Math.min(20, Math.max(match.unlockedMaxSlot, 10 + Math.min(10, res.progressAfter)));
 
   return {
-    ...match,
-    screen: 'round_intro',
-    round: match.round + 1,
-    guesserIndex: nextGuesserIndex,
-    directorIndex: nextDirectorIndex,
-    progressPos: res.progressAfter,
-    frustrationPos: res.frustrationAfter,
-    doubleSound: nextDouble,
-    unlockedMaxSlot: nextUnlockedMax,
-    boardCards: nextBoardCards,
-    deckOrder: nextDeck,
-    usedCardIds: nextUsed,
-    assignments: [],
-    currentAssignIndex: 0,
-    guessedNumbers: [],
-    mistakeCardNumber: null,
-    lastResolution: null,
-    totalSoundsGuessed: match.totalSoundsGuessed + res.guessedNumbers.length,
+    match: {
+      ...match,
+      screen: 'round_intro',
+      round: match.round + 1,
+      guesserIndex: nextGuesserIndex,
+      directorIndex: nextDirectorIndex,
+      progressPos: res.progressAfter,
+      frustrationPos: res.frustrationAfter,
+      doubleSound: nextDouble,
+      unlockedMaxSlot: nextUnlockedMax,
+      boardCards: nextBoardCards,
+      deckOrder: nextDeck,
+      usedCardIds: nextUsed,
+      assignments: [],
+      currentAssignIndex: 0,
+      guessedNumbers: [],
+      mistakeCardNumber: null,
+      lastResolution: null,
+      totalSoundsGuessed: match.totalSoundsGuessed + res.guessedNumbers.length,
+    },
+    nextPersistedUsedIds: Array.from(nextPersistedSet),
   };
 }

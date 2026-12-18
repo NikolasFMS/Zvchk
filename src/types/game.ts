@@ -112,4 +112,5 @@ export interface AppSettings {
 export interface SavedPreferences {
   players: Player[];
   lastConfig: GameConfig;
+  usedDeckCardIds: string[];
 }

@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import {ArrowRight, CheckCircle2, Crown, HeartCrack, Sparkles} from 'lucide-react';
+import {ArrowRight, Check, Crown, HeartCrack, Sparkles} from 'lucide-react';
 import type {ActiveMatch, Language} from '../types/game';
+import {NUMBERED_TOKENS, PLAYER_COLORS} from '../data/cards';
 import {getT} from '../data/i18n';
 import {BoardTracks} from './BoardTracks';
 import {DoubleSoundBadgeIcon} from './BrandArt';
@@ -30,6 +31,28 @@ export const RoundResultsScreen: React.FC<RoundResultsScreenProps> = ({
 
   const displayProgress = animated ? res.progressAfter : res.progressBefore;
   const displayFrustration = animated ? res.frustrationAfter : res.frustrationBefore;
+  const guessedSet = new Set(res.guessedNumbers);
+
+  // Build complete per-sound breakdown showing EVERY player and what they voiced
+  const breakdownItems = match.assignments.flatMap((assign) => {
+    const player = match.players.find((p) => p.id === assign.playerId);
+    const color = PLAYER_COLORS[(player?.colorIndex ?? 0) % PLAYER_COLORS.length];
+    return assign.tokens.map((num) => {
+      const card = match.boardCards[num];
+      const title = card ? (language === 'ru' ? card.ru : card.en) : `#${num}`;
+      const isGuessed = guessedSet.has(num);
+      const brokenHearts = NUMBERED_TOKENS[num]?.brokenHearts ?? 1;
+      return {
+        key: `${assign.playerId}_${num}`,
+        playerName: player?.name ?? '?',
+        playerColor: color,
+        number: num,
+        title,
+        isGuessed,
+        brokenHearts,
+      };
+    });
+  });
 
   const ctaLabel =
     res.outcome === 'victory'
@@ -45,13 +68,17 @@ export const RoundResultsScreen: React.FC<RoundResultsScreenProps> = ({
         <h1 className="font-display text-2xl font-black text-[#142B47] dark:text-[#F4F7FB]">
           {t.resultsTitle} <span className="font-mono-num text-[#EB5E3C]">#{match.round}</span>
         </h1>
-        <div className="font-mono-num text-xs font-extrabold text-[#2C9C79]">
-          +{res.progressAfter - res.progressBefore} · -{res.heartsLost} 💔
+        <div className="flex items-center gap-2 font-mono-num text-xs font-extrabold">
+          <span className="text-[#2C9C79]">+{res.progressAfter - res.progressBefore}</span>
+          <span className="text-[#9AAEC4]">·</span>
+          <span className={res.heartsLost > 0 ? 'text-[#DC3D2E]' : 'text-[#2C9C79]'}>
+            -{res.heartsLost} 💔
+          </span>
         </div>
       </div>
 
       {/* Main Summary Area */}
-      <div className="my-2 flex flex-1 min-h-0 flex-col justify-center gap-3">
+      <div className="my-2 flex flex-1 min-h-0 flex-col justify-center gap-2.5">
         {/* Animated Dual Board Tracks */}
         <BoardTracks
           language={language}
@@ -60,58 +87,76 @@ export const RoundResultsScreen: React.FC<RoundResultsScreenProps> = ({
           frustrationPos={displayFrustration}
           maxFrustration={match.maxFrustration}
           doubleSound={match.doubleSound}
+          compact
         />
 
-        {/* Guessed vs Missed Cards Summary */}
-        <div className="rounded-3xl bg-white dark:bg-[#14263D] border border-[#142B47]/10 dark:border-white/10 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#5E748E] dark:text-[#96AFCB]">
-              {t.guessedLabel}
-            </span>
-            <span className="flex items-center gap-1.5 font-mono-num text-base font-extrabold text-[#2C9C79]">
-              <CheckCircle2 className="h-4 w-4" />+{res.guessedNumbers.length}
+        {/* Complete Per-Player Round Breakdown (guessed + missed) */}
+        <div className="rounded-3xl bg-white dark:bg-[#14263D] border border-[#142B47]/10 dark:border-white/10 p-3.5">
+          <div className="mb-2.5 flex items-center justify-between text-xs font-bold">
+            <span className="text-[#5E748E] dark:text-[#96AFCB]">{t.roundBreakdownTitle}</span>
+            <span className="font-mono-num text-[#142B47] dark:text-[#F2F6FB]">
+              {res.guessedNumbers.length}/{breakdownItems.length}
             </span>
           </div>
 
-          <div className="h-px bg-[#142B47]/8 dark:bg-white/8" />
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-bold text-[#5E748E] dark:text-[#96AFCB]">
-                {t.missedLabel}
-              </span>
-              <span className="font-mono-num text-sm font-extrabold text-[#DC3D2E]">
-                -{res.heartsLost} 💔
-              </span>
-            </div>
-
-            {res.unguessedTokens.length === 0 ? (
-              <p className="text-xs font-bold text-[#2C9C79]">{t.noneMissed}</p>
-            ) : (
-              <div className="grid grid-cols-2 gap-1.5">
-                {res.unguessedTokens.map((item) => {
-                  const card = match.boardCards[item.number];
-                  const title = card ? (language === 'ru' ? card.ru : card.en) : `#${item.number}`;
-                  return (
-                    <div
-                      key={item.number}
-                      className="flex items-center justify-between gap-1.5 rounded-xl bg-[#FDF2F0] dark:bg-[#2F1B22] px-2.5 py-2"
+          <div
+            className={`grid gap-2 ${
+              breakdownItems.length >= 4 ? 'grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
+            {breakdownItems.map((item) => (
+              <div
+                key={item.key}
+                className={`flex flex-col justify-between gap-1 rounded-2xl border px-2.5 py-2 ${
+                  item.isGuessed
+                    ? 'bg-[#2C9C79]/10 dark:bg-[#2C9C79]/18 border-[#2C9C79]/35'
+                    : 'bg-[#FDF2F0] dark:bg-[#2F1B22] border-[#DC3D2E]/30'
+                }`}
+              >
+                {/* Player row + Status */}
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-extrabold ${item.playerColor.bg} ${item.playerColor.text}`}
                     >
-                      <div className="min-w-0 truncate text-[11px] font-bold text-[#142B47] dark:text-[#F4F7FB]">
-                        <span className="font-mono-num text-[#DC3D2E] mr-1">#{item.number}</span>
-                        {title}
-                      </div>
-                      <div className="flex shrink-0 items-center text-[#DC3D2E]">
-                        {Array.from({length: item.brokenHearts}).map((_, idx) => (
-                          <HeartCrack key={idx} className="h-3.5 w-3.5" />
-                        ))}
-                      </div>
+                      {item.playerName.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="truncate text-[11px] font-bold text-[#48607A] dark:text-[#B9CEE5]">
+                      {item.playerName}
+                    </span>
+                  </div>
+
+                  {item.isGuessed ? (
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2C9C79] text-white">
+                      <Check className="h-3 w-3 stroke-[3]" />
+                    </span>
+                  ) : (
+                    <div className="flex shrink-0 items-center text-[#DC3D2E]">
+                      {Array.from({length: item.brokenHearts}).map((_, idx) => (
+                        <HeartCrack key={idx} className="h-3.5 w-3.5" />
+                      ))}
                     </div>
-                  );
-                })}
+                  )}
+                </div>
+
+                {/* Card Number + Title */}
+                <div className="text-xs font-extrabold leading-tight text-[#142B47] dark:text-[#F4F7FB] line-clamp-2">
+                  <span
+                    className={`font-mono-num mr-1 ${
+                      item.isGuessed ? 'text-[#2C9C79]' : 'text-[#DC3D2E]'
+                    }`}
+                  >
+                    #{item.number}
+                  </span>
+                  {item.title}
+                </div>
               </div>
-            )}
+            ))}
           </div>
+
+          {res.unguessedTokens.length === 0 && (
+            <p className="mt-2.5 text-center text-xs font-bold text-[#2C9C79]">{t.noneMissed}</p>
+          )}
         </div>
 
         {/* Unlocks / Double Sound Events */}

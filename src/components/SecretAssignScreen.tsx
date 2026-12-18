@@ -61,6 +61,7 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
   const color = PLAYER_COLORS[player.colorIndex % PLAYER_COLORS.length];
 
   const startHold = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     if (stage !== 'locked' || isHolding) return;
     try {
@@ -316,7 +317,9 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-[#607690] dark:text-[#90A9C4]">
           <EyeOff className="h-3.5 w-3.5 shrink-0 text-[#4B93D4]" />
-          <span>{t.memorizeHint}</span>
+          <span>
+            {assignment.tokens.length > 1 ? t.doubleSoundPlayBothHint : t.memorizeHint}
+          </span>
         </div>
 
         <button
