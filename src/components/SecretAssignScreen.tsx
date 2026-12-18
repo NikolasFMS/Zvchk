@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowRight, Check, Fingerprint, HeartCrack, ShieldAlert, Star} from 'lucide-react';
+import {ArrowRight, EyeOff, Fingerprint, HeartCrack, ShieldAlert, Star} from 'lucide-react';
 import type {ActiveMatch, Language} from '../types/game';
 import {NUMBERED_TOKENS, PLAYER_COLORS} from '../data/cards';
 import {getT} from '../data/i18n';
@@ -12,7 +12,7 @@ interface SecretAssignScreenProps {
   onNextActor: () => void;
 }
 
-const HOLD_DURATION_MS = 420;
+const HOLD_DURATION_MS = 450;
 
 export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
   language,
@@ -27,18 +27,21 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
   const totalActors = match.assignments.length;
   const isLastActor = assignIdx >= totalActors - 1;
 
+  // Two distinct stages per player:
+  // 1) 'locked': Pass phone + press-and-hold button to unlock next screen
+  // 2) 'viewing': Dedicated secret cards screen + Next Player button
+  const [stage, setStage] = useState<'locked' | 'viewing'>('locked');
   const [holdProgress, setHoldProgress] = useState(0); // 0..1
   const [isHolding, setIsHolding] = useState(false);
-  const [isSecretOpen, setIsSecretOpen] = useState(false);
 
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
 
-  // Cleanly reset hold state when switching to the next player
+  // Reset cleanly back to Stage 1 ('locked') whenever moving to the next player
   useEffect(() => {
+    setStage('locked');
     setHoldProgress(0);
     setIsHolding(false);
-    setIsSecretOpen(false);
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -59,12 +62,12 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
 
   const startHold = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    if (stage !== 'locked' || isHolding) return;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // Ignore capture errors on synthetic events
     }
-    if (isHolding) return;
     setIsHolding(true);
     feedback.holdStart();
     startTimeRef.current = performance.now();
@@ -74,12 +77,14 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
       const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
       setHoldProgress(pct);
       if (pct >= 1) {
-        setIsSecretOpen(true);
+        rafRef.current = null;
+        setIsHolding(false);
+        setHoldProgress(0);
+        setStage('viewing');
         feedback.holdReveal();
         if (!assignment.revealed) {
           onMarkRevealed(assignIdx);
         }
-        rafRef.current = null;
       } else {
         rafRef.current = requestAnimationFrame(tick);
       }
@@ -87,31 +92,150 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
     rafRef.current = requestAnimationFrame(tick);
   };
 
-  const endHold = () => {
+  const cancelHold = () => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
     setIsHolding(false);
-    setIsSecretOpen(false);
     setHoldProgress(0);
   };
 
-  const radius = 74;
+  const radius = 78;
   const circumference = 2 * Math.PI * radius;
   const strokeOffset = circumference * (1 - holdProgress);
 
+  // STAGE 1: Hand-off & Press-and-Hold Lock Screen
+  if (stage === 'locked') {
+    return (
+      <main
+        key={`locked-${assignIdx}`}
+        className="animate-screen-enter relative mx-auto flex w-full max-w-md flex-1 min-h-0 flex-col justify-between px-5 pt-1 pb-safe select-none-touch"
+      >
+        {/* Top Progress */}
+        <div>
+          <div className="flex items-center justify-between text-xs font-bold text-[#5E748E] dark:text-[#96AFCB]">
+            <span>{t.passPhoneTo}</span>
+            <span className="font-mono-num">
+              {assignIdx + 1} / {totalActors}
+            </span>
+          </div>
+          <div className="mt-2 flex gap-1.5">
+            {match.assignments.map((a, idx) => (
+              <div
+                key={a.playerId}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  idx < assignIdx
+                    ? 'bg-[#2C9C79]'
+                    : idx === assignIdx
+                      ? 'bg-[#EB5E3C]'
+                      : 'bg-[#142B47]/12 dark:bg-white/15'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Center Player Name & Hold-to-Open Circle */}
+        <section className="flex flex-1 flex-col items-center justify-center text-center">
+          <div
+            className={`mb-3 flex h-16 w-16 items-center justify-center rounded-2xl font-display text-2xl font-black shadow-md ${color.bg} ${color.text}`}
+          >
+            {player.name.slice(0, 1).toUpperCase()}
+          </div>
+          <h1 className="font-display text-3xl font-black text-[#142B47] dark:text-[#F4F7FB]">
+            {player.name}
+          </h1>
+          <p className="mt-1 text-sm font-bold text-[#4B93D4] dark:text-[#74BAF6]">
+            {assignment.tokens.length > 1 ? t.secretRoleHint2 : t.secretRoleHint1}
+          </p>
+
+          {/* Tactile Press-and-Hold Circle */}
+          <div className="relative my-7 flex items-center justify-center">
+            <svg className="h-[184px] w-[184px] -rotate-90" viewBox="0 0 184 184" aria-hidden="true">
+              <circle
+                cx="92"
+                cy="92"
+                r={radius}
+                stroke="currentColor"
+                strokeWidth="9"
+                fill="none"
+                className="text-[#E3EBF4] dark:text-[#1B314C]"
+              />
+              <circle
+                cx="92"
+                cy="92"
+                r={radius}
+                stroke="#EB5E3C"
+                strokeWidth="9"
+                strokeLinecap="round"
+                fill="none"
+                strokeDasharray={circumference}
+                strokeDashoffset={strokeOffset}
+              />
+            </svg>
+
+            <button
+              type="button"
+              onPointerDown={startHold}
+              onPointerUp={cancelHold}
+              onPointerLeave={cancelHold}
+              onPointerCancel={cancelHold}
+              onContextMenu={(e) => e.preventDefault()}
+              className={`absolute flex h-[148px] w-[148px] flex-col items-center justify-center rounded-full shadow-xl transition-transform duration-150 cursor-pointer touch-none select-none-touch ${
+                isHolding
+                  ? 'scale-95 bg-[#EB5E3C] text-white'
+                  : 'bg-[#142B47] dark:bg-[#1C3655] text-white hover:scale-[1.02]'
+              }`}
+            >
+              <Fingerprint className="h-11 w-11 mb-1.5" />
+              <span className="max-w-[116px] px-2 text-center font-display text-xs font-extrabold leading-tight">
+                {isHolding ? t.holdingNow : t.holdToReveal}
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* Bottom Privacy Reminder */}
+        <div className="flex min-h-[44px] items-center justify-center gap-1.5 text-center text-xs font-semibold text-[#607690] dark:text-[#90A9C4]">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-[#E8A025]" />
+          <span>{t.secretWarning}</span>
+        </div>
+      </main>
+    );
+  }
+
+  // STAGE 2: Dedicated Secret Card View Screen + Next Player Button
   return (
-    <main className="animate-screen-enter relative mx-auto flex w-full max-w-md flex-1 min-h-0 flex-col justify-between px-5 pt-1 pb-safe select-none-touch">
-      {/* Progress Dots */}
+    <main
+      key={`viewing-${assignIdx}`}
+      className="animate-secret-reveal relative mx-auto flex w-full max-w-md flex-1 min-h-0 flex-col justify-between px-5 pt-1 pb-safe"
+    >
+      {/* Top Player Identity & Progress */}
       <div>
-        <div className="flex items-center justify-between text-xs font-bold text-[#5E748E] dark:text-[#96AFCB]">
-          <span>{t.passPhoneTo}</span>
-          <span className="font-mono-num">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-sm font-black ${color.bg} ${color.text}`}
+            >
+              {player.name.slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <div className="truncate font-display text-base font-black text-[#142B47] dark:text-[#F4F7FB]">
+                {player.name}
+              </div>
+              <div className="text-[11px] font-bold text-[#4B93D4] dark:text-[#74BAF6]">
+                {t.yourSecretSounds}
+              </div>
+            </div>
+          </div>
+
+          <span className="shrink-0 font-mono-num text-xs font-bold text-[#5E748E] dark:text-[#96AFCB]">
             {assignIdx + 1} / {totalActors}
           </span>
         </div>
-        <div className="mt-2 flex gap-1.5">
+
+        <div className="mt-2.5 flex gap-1.5">
           {match.assignments.map((a, idx) => (
             <div
               key={a.playerId}
@@ -127,150 +251,86 @@ export const SecretAssignScreen: React.FC<SecretAssignScreenProps> = ({
         </div>
       </div>
 
-      {/* Center Player Callout + Press & Hold Circle */}
-      <section className="flex flex-1 flex-col items-center justify-center text-center">
-        <div
-          className={`mb-2.5 flex h-14 w-14 items-center justify-center rounded-2xl font-display text-2xl font-black shadow-md ${color.bg} ${color.text}`}
-        >
-          {player.name.slice(0, 1).toUpperCase()}
-        </div>
-        <h1 className="font-display text-3xl font-black text-[#142B47] dark:text-[#F4F7FB]">
-          {player.name}
-        </h1>
-        <p className="mt-1 text-sm font-bold text-[#4B93D4] dark:text-[#74BAF6]">
-          {assignment.tokens.length > 1 ? t.secretRoleHint2 : t.secretRoleHint1}
-        </p>
+      {/* Center Secret Sound Card(s) */}
+      <section className="my-3 flex flex-1 min-h-0 flex-col justify-center gap-3">
+        {assignment.tokens.map((num) => {
+          const card = match.boardCards[num];
+          const token = NUMBERED_TOKENS[num];
+          const title = card ? (language === 'ru' ? card.ru : card.en) : `#${num}`;
+          const isDouble = assignment.tokens.length > 1;
 
-        {/* Tactile Hold-to-Reveal Interactive Circle */}
-        <div className="relative my-6 flex items-center justify-center">
-          <svg className="h-[176px] w-[176px] -rotate-90" viewBox="0 0 176 176" aria-hidden="true">
-            <circle
-              cx="88"
-              cy="88"
-              r={radius}
-              stroke="currentColor"
-              strokeWidth="8"
-              fill="none"
-              className="text-[#E3EBF4] dark:text-[#1B314C]"
-            />
-            <circle
-              cx="88"
-              cy="88"
-              r={radius}
-              stroke="#EB5E3C"
-              strokeWidth="8"
-              strokeLinecap="round"
-              fill="none"
-              strokeDasharray={circumference}
-              strokeDashoffset={strokeOffset}
-            />
-          </svg>
+          return (
+            <div
+              key={num}
+              className={`relative overflow-hidden rounded-3xl bg-white dark:bg-[#152840] border-2 border-[#EB5E3C]/30 dark:border-[#EB5E3C]/40 shadow-lg ${
+                isDouble ? 'p-4' : 'p-6'
+              }`}
+            >
+              {/* Decorative Sound Box corner wedge */}
+              <div
+                className="pointer-events-none absolute -top-3 -right-3 h-12 w-12 rounded-bl-3xl bg-[#4B93D4]/15 dark:bg-[#4B93D4]/25"
+                aria-hidden="true"
+              />
 
-          <button
-            type="button"
-            onPointerDown={startHold}
-            onPointerUp={endHold}
-            onPointerLeave={endHold}
-            onPointerCancel={endHold}
-            onContextMenu={(e) => e.preventDefault()}
-            className={`absolute flex h-[142px] w-[142px] flex-col items-center justify-center rounded-full shadow-xl transition-transform duration-150 cursor-pointer touch-none select-none-touch ${
-              isHolding
-                ? 'scale-95 bg-[#EB5E3C] text-white'
-                : 'bg-[#142B47] dark:bg-[#1C3655] text-white hover:scale-[1.02]'
-            }`}
-          >
-            <Fingerprint className="h-11 w-11 mb-1.5" />
-            <span className="max-w-[110px] px-2 text-center font-display text-xs font-extrabold leading-tight">
-              {isHolding ? t.holdingNow : t.holdToReveal}
-            </span>
-          </button>
-        </div>
+              <div className="flex items-center justify-between mb-3">
+                <span
+                  className={`flex items-center justify-center rounded-full bg-[#EB5E3C] font-mono-num font-black text-white shadow-md ${
+                    isDouble ? 'h-10 w-10 text-lg' : 'h-12 w-12 text-xl'
+                  }`}
+                >
+                  {num}
+                </span>
 
-        <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#607690] dark:text-[#90A9C4]">
-          {assignment.revealed ? (
-            <>
-              <Check className="h-4 w-4 text-[#2C9C79]" />
-              <span className="text-[#2C9C79]">{t.viewedBadge}</span>
-            </>
-          ) : (
-            <>
-              <ShieldAlert className="h-4 w-4 text-[#E8A025]" />
-              <span>{t.secretWarning}</span>
-            </>
-          )}
-        </div>
+                <div className="flex items-center gap-1 text-[#EB5E3C]">
+                  {Array.from({length: token?.brokenHearts ?? 1}).map((_, idx) => (
+                    <HeartCrack key={idx} className="h-4 w-4" />
+                  ))}
+                  <span className="ml-1 text-[11px] font-bold text-[#607690] dark:text-[#96AFCB]">
+                    {t.brokenHeartRisk}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                className={`text-center font-display font-black leading-tight text-[#142B47] dark:text-white text-balance ${
+                  isDouble ? 'text-2xl py-1' : 'text-3xl py-3'
+                }`}
+              >
+                {title}
+              </div>
+
+              {card?.isKids && (
+                <div className="mt-2 flex justify-center">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#D18B12] dark:text-[#F5B23E]">
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    <span>{t.deckKids}</span>
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </section>
 
-      {/* Next Player Button (enabled after viewing secret card) */}
-      <div className="pt-2">
+      {/* Bottom Hint + Next Player CTA */}
+      <div className="space-y-2.5 pt-1">
+        <div className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-[#607690] dark:text-[#90A9C4]">
+          <EyeOff className="h-3.5 w-3.5 shrink-0 text-[#4B93D4]" />
+          <span>{t.memorizeHint}</span>
+        </div>
+
         <button
           type="button"
-          disabled={!assignment.revealed}
           onClick={() => {
             feedback.softPop();
             onNextActor();
           }}
-          className="flex w-full min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-[#EB5E3C] disabled:bg-[#C9D4E0] dark:disabled:bg-[#1E334B] disabled:text-[#7E92A8] px-6 py-4 font-display text-base font-extrabold text-white shadow-lg disabled:shadow-none active:scale-[0.97] transition-all cursor-pointer disabled:cursor-not-allowed"
+          className="flex w-full min-h-[56px] items-center justify-center gap-2 rounded-2xl bg-[#EB5E3C] hover:bg-[#DD5230] px-6 py-4 font-display text-base font-extrabold text-white shadow-lg shadow-[#EB5E3C]/25 active:scale-[0.97] transition-transform cursor-pointer"
         >
           <span>{isLastActor ? t.allReadyToTimer : t.nextPlayer}</span>
           <ArrowRight className="h-5 w-5" />
         </button>
       </div>
-
-      {/* Full-Screen Secret Sound Reveal Overlay (visible ONLY while holding!) */}
-      {isSecretOpen && (
-        <div
-          className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0C1D32]/96 backdrop-blur-md p-6"
-          aria-live="polite"
-        >
-          <div className="animate-secret-reveal w-full max-w-sm space-y-4 text-center">
-            <div className="text-xs font-bold tracking-wide text-[#74BAF6]">
-              {player.name} · {t.yourSecretSounds}
-            </div>
-
-            <div className="space-y-3">
-              {assignment.tokens.map((num) => {
-                const card = match.boardCards[num];
-                const token = NUMBERED_TOKENS[num];
-                const title = card ? (language === 'ru' ? card.ru : card.en) : `#${num}`;
-                return (
-                  <div
-                    key={num}
-                    className="relative overflow-hidden rounded-3xl bg-white p-5 text-[#142B47] shadow-2xl"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EB5E3C] font-mono-num text-xl font-black text-white shadow-md">
-                        {num}
-                      </span>
-                      <div className="flex items-center gap-1 text-[#EB5E3C]">
-                        {Array.from({length: token?.brokenHearts ?? 1}).map((_, idx) => (
-                          <HeartCrack key={idx} className="h-4 w-4" />
-                        ))}
-                        <span className="ml-1 text-[11px] font-bold text-[#607690]">
-                          {t.brokenHeartRisk}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="font-display text-2xl sm:text-3xl font-black leading-tight text-[#142B47] text-balance">
-                      {title}
-                    </div>
-
-                    {card?.isKids && (
-                      <div className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#D18B12]">
-                        <Star className="h-3.5 w-3.5 fill-current" />
-                        <span>★</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <p className="text-xs font-bold text-white/70">{t.holdingNow}</p>
-          </div>
-        </div>
-      )}
     </main>
   );
 };
