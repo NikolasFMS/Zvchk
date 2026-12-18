@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A3B61"/>
+      <stop offset="100%" stop-color="#0E223A"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="120" y1="120" x2="390" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7652"/>
+      <stop offset="100%" stop-color="#E54D2E"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="256" y1="90" x2="430" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#76BCF5"/>
+      <stop offset="100%" stop-color="#488FCE"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Subtle geometric acoustic dots -->
+  <circle cx="96" cy="112" r="10" fill="#5398D4" opacity="0.55"/>
+  <circle cx="424" cy="108" r="14" fill="#F5B23E" opacity="0.85"/>
+  <circle cx="412" cy="404" r="9" fill="#FF7652" opacity="0.65"/>
+  <!-- Playful plus mark from Sound Box aesthetic -->
+  <g transform="translate(106 392) rotate(-18)">
+    <rect x="-24" y="-7" width="48" height="14" rx="7" fill="#64A8E0" opacity="0.85"/>
+    <rect x="-7" y="-24" width="14" height="48" rx="7" fill="#64A8E0" opacity="0.85"/>
+  </g>
+  <!-- Offset golden triangle outline (signature Sound Box emblem) -->
+  <path d="M168 124 L374 256 L168 388 Z" stroke="#F5B23E" stroke-width="14" stroke-linejoin="round" transform="translate(14, 12)" opacity="0.9"/>
+  <!-- Primary crisp speaker / play triangle -->
+  <path d="M148 126 C148 112 163 104 175 111 L366 239 C377 246 377 262 366 269 L175 397 C163 404 148 396 148 382 Z" fill="#FFFFFF"/>
+  <!-- Coral Pac-Man Progress Marker cutout inside -->
+  <path d="M236 254 L289 224 A60 60 0 1 0 289 284 Z" fill="url(#coral)"/>
+  <!-- Acoustic sound wave arcs -->
+  <path d="M388 184 C416 218 416 290 388 324" stroke="url(#sky)" stroke-width="20" stroke-linecap="round"/>
+  <path d="M424 144 C466 196 466 312 424 364" stroke="#FF7652" stroke-width="18" stroke-linecap="round"/>
+  <!-- Bottom coral wavy sound motif -->
+  <path d="M162 430 Q186 412 210 430 T258 430 T306 430 T354 430" stroke="#F5B23E" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>

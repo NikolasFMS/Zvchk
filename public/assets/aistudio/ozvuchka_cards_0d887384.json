@@ -1,0 +1,886 @@
+{
+  "with_star": [
+    {
+      "ru": "РОБОТ",
+      "en": "ROBOT"
+    },
+    {
+      "ru": "ГИТАРИСТ",
+      "en": "GUITARIST"
+    },
+    {
+      "ru": "ДОМ С ПРИВИДЕНИЯМИ",
+      "en": "HAUNTED HOUSE"
+    },
+    {
+      "ru": "ВЕЧЕРИНКА",
+      "en": "PARTY"
+    },
+    {
+      "ru": "ПРУД",
+      "en": "POND"
+    },
+    {
+      "ru": "ВАННАЯ",
+      "en": "BATHROOM"
+    },
+    {
+      "ru": "ПИТЬЕ",
+      "en": "DRINKING"
+    },
+    {
+      "ru": "ПРОТЕЧКА",
+      "en": "WATER LEAK"
+    },
+    {
+      "ru": "БОЙ СУПЕРГЕРОЕВ",
+      "en": "SUPERHERO FIGHT"
+    },
+    {
+      "ru": "БАССЕЙН",
+      "en": "SWIMMING POOL"
+    },
+    {
+      "ru": "БОУЛИНГ",
+      "en": "BOWLING"
+    },
+    {
+      "ru": "ХОЛОДНАЯ НОЧЬ",
+      "en": "COLD NIGHT"
+    },
+    {
+      "ru": "ПЫЛЕСОС",
+      "en": "VACUUM CLEANER"
+    },
+    {
+      "ru": "ВЕДЬМИН КОТЕЛ",
+      "en": "WITCH'S CAULDRON"
+    },
+    {
+      "ru": "КУХНЯ",
+      "en": "KITCHEN"
+    },
+    {
+      "ru": "ВИДЕОИГРА",
+      "en": "VIDEO GAME"
+    },
+    {
+      "ru": "УРАГАН",
+      "en": "HURRICANE"
+    },
+    {
+      "ru": "ОТХОД КО СНУ",
+      "en": "BEDTIME"
+    },
+    {
+      "ru": "ФУТБОЛЬНЫЙ МАТЧ",
+      "en": "FOOTBALL MATCH"
+    },
+    {
+      "ru": "НИНДЗЯ",
+      "en": "NINJA"
+    },
+    {
+      "ru": "ЛЕС",
+      "en": "FOREST"
+    },
+    {
+      "ru": "СУПЕРСИЛЫ",
+      "en": "SUPERPOWERS"
+    },
+    {
+      "ru": "АМЕРИКАНСКИЕ ГОРКИ",
+      "en": "ROLLER COASTER"
+    },
+    {
+      "ru": "КОНЮШНЯ",
+      "en": "STABLE"
+    },
+    {
+      "ru": "ИГРА В СНЕЖКИ",
+      "en": "SNOWBALL FIGHT"
+    },
+    {
+      "ru": "НОВЫЙ ГОД",
+      "en": "NEW YEAR'S EVE"
+    },
+    {
+      "ru": "ФЕХТОВАНИЕ",
+      "en": "FENCING"
+    },
+    {
+      "ru": "БИБЛИОТЕКА",
+      "en": "LIBRARY"
+    },
+    {
+      "ru": "ТУРПОХОД",
+      "en": "CAMPING TRIP"
+    },
+    {
+      "ru": "НЕСВАРЕНИЕ",
+      "en": "INDIGESTION"
+    },
+    {
+      "ru": "ПАРК ДИНОЗАВРОВ",
+      "en": "DINOSAUR PARK"
+    },
+    {
+      "ru": "ДЕТСКАЯ ПЛОЩАДКА",
+      "en": "PLAYGROUND"
+    },
+    {
+      "ru": "ДАНТИСТ",
+      "en": "DENTIST"
+    },
+    {
+      "ru": "ГОНКИ",
+      "en": "CAR RACING"
+    },
+    {
+      "ru": "ПЧЕЛОВОД",
+      "en": "BEEKEEPER"
+    },
+    {
+      "ru": "ПРОСТУДА",
+      "en": "HAVING A COLD"
+    },
+    {
+      "ru": "БЕЙСБОЛ",
+      "en": "BASEBALL"
+    },
+    {
+      "ru": "ФОТОГРАФ",
+      "en": "PHOTOGRAPHER"
+    },
+    {
+      "ru": "СКАЛОЛАЗ",
+      "en": "ROCK CLIMBER"
+    },
+    {
+      "ru": "ЛЕТНИЙ ВЕЧЕР",
+      "en": "SUMMER EVENING"
+    },
+    {
+      "ru": "ЗООПАРК",
+      "en": "ZOO"
+    },
+    {
+      "ru": "ФЕЙЕРВЕРКИ",
+      "en": "FIREWORKS"
+    },
+    {
+      "ru": "КРЕПОСТЬ",
+      "en": "FORTRESS"
+    },
+    {
+      "ru": "СВЕТОВОЙ МЕЧ",
+      "en": "LIGHTSABER"
+    },
+    {
+      "ru": "УСТАЛОСТЬ",
+      "en": "EXHAUSTION"
+    },
+    {
+      "ru": "ШКВАРЧАЩАЯ СКОВОРОДА",
+      "en": "SIZZLING PAN"
+    },
+    {
+      "ru": "АКВАПАРК",
+      "en": "WATER PARK"
+    },
+    {
+      "ru": "ВЕТЕР",
+      "en": "WIND"
+    },
+    {
+      "ru": "ДЖИНН ИЗ ЛАМПЫ",
+      "en": "GENIE IN A LAMP"
+    },
+    {
+      "ru": "ШАШЛЫК",
+      "en": "BARBECUE"
+    },
+    {
+      "ru": "ПОЖАРНЫЙ",
+      "en": "FIREFIGHTER"
+    },
+    {
+      "ru": "ПЛОХОЙ МУЗЫКАНТ",
+      "en": "BAD MUSICIAN"
+    },
+    {
+      "ru": "БАРАБАНЩИК",
+      "en": "DRUMMER"
+    },
+    {
+      "ru": "ЗАВТРАК",
+      "en": "BREAKFAST"
+    },
+    {
+      "ru": "ГРУЗОВИК",
+      "en": "TRUCK"
+    },
+    {
+      "ru": "ВОДОПАД",
+      "en": "WATERFALL"
+    },
+    {
+      "ru": "ПРИНТЕР",
+      "en": "PRINTER"
+    },
+    {
+      "ru": "ВОДНЫЙ ПИСТОЛЕТ",
+      "en": "WATER GUN"
+    },
+    {
+      "ru": "СЛОН В ПОСУДНОЙ ЛАВКЕ",
+      "en": "ELEPHANT IN A CHINA SHOP"
+    },
+    {
+      "ru": "ИГРОВЫЕ АВТОМАТЫ",
+      "en": "ARCADE"
+    },
+    {
+      "ru": "ИСТРЕБИТЕЛЬ",
+      "en": "FIGHTER JET"
+    },
+    {
+      "ru": "БИЛЬЯРД",
+      "en": "BILLIARDS"
+    },
+    {
+      "ru": "РЫЦАРСКИЙ ТУРНИР",
+      "en": "JOUSTING TOURNAMENT"
+    },
+    {
+      "ru": "ЗАВАРИВАНИЕ КОФЕ",
+      "en": "BREWING COFFEE"
+    },
+    {
+      "ru": "МАТЧ ПО БОКСУ",
+      "en": "BOXING MATCH"
+    }
+  ],
+  "without_star": [
+    {
+      "ru": "ЛОГОВО ВОРОВ",
+      "en": "THIEVES' DEN"
+    },
+    {
+      "ru": "ДЕТЕКТИВ",
+      "en": "DETECTIVE"
+    },
+    {
+      "ru": "КОМЕДИЙНОЕ ШОУ",
+      "en": "COMEDY SHOW"
+    },
+    {
+      "ru": "КОСМИЧЕСКИЙ БОЙ",
+      "en": "SPACE BATTLE"
+    },
+    {
+      "ru": "ПЬЯНАЯ ДРАКА",
+      "en": "BAR FIGHT"
+    },
+    {
+      "ru": "ПИРАТСКИЙ АБОРДАЖ",
+      "en": "PIRATE BOARDING"
+    },
+    {
+      "ru": "УШИБ МИЗИНЦА",
+      "en": "STUBBED TOE"
+    },
+    {
+      "ru": "ПОХИЩЕНИЕ ИНОПЛАНЕТЯНАМИ",
+      "en": "ALIEN ABDUCTION"
+    },
+    {
+      "ru": "МАЛЬЧИШНИК",
+      "en": "BACHELOR PARTY"
+    },
+    {
+      "ru": "УБИЙСТВО",
+      "en": "MURDER"
+    },
+    {
+      "ru": "РАЙ",
+      "en": "HEAVEN"
+    },
+    {
+      "ru": "ШКОЛА",
+      "en": "SCHOOL"
+    },
+    {
+      "ru": "ОПОЗДАНИЕ",
+      "en": "RUNNING LATE"
+    },
+    {
+      "ru": "ОФИС",
+      "en": "OFFICE"
+    },
+    {
+      "ru": "ШКОЛЬНАЯ ДОСКА",
+      "en": "CHALKBOARD"
+    },
+    {
+      "ru": "ОПЕРНЫЙ ТЕАТР",
+      "en": "OPERA HOUSE"
+    },
+    {
+      "ru": "ПЕЧАТНАЯ МАШИНКА",
+      "en": "TYPEWRITER"
+    },
+    {
+      "ru": "МОЙКА ОКОН",
+      "en": "WINDOW CLEANING"
+    },
+    {
+      "ru": "КАТАНИЕ НА КОНЬКАХ",
+      "en": "ICE SKATING"
+    },
+    {
+      "ru": "КОСМОНАВТ",
+      "en": "ASTRONAUT"
+    },
+    {
+      "ru": "САЛУН",
+      "en": "SALOON"
+    },
+    {
+      "ru": "ХЭЛЛОУИН",
+      "en": "HALLOWEEN"
+    },
+    {
+      "ru": "НОЧНОЙ КОШМАР",
+      "en": "NIGHTMARE"
+    },
+    {
+      "ru": "ЧЕЧЕТКА",
+      "en": "TAP DANCING"
+    },
+    {
+      "ru": "РОДИЛЬНЫЙ ДОМ",
+      "en": "MATERNITY WARD"
+    },
+    {
+      "ru": "РОК-КОНЦЕРТ",
+      "en": "ROCK CONCERT"
+    },
+    {
+      "ru": "ФАБРИКА",
+      "en": "FACTORY"
+    },
+    {
+      "ru": "БОЛЬШОЙ ГОРОД",
+      "en": "BIG CITY"
+    },
+    {
+      "ru": "НЯНЯ",
+      "en": "BABYSITTER"
+    },
+    {
+      "ru": "СТАРАЯ МАШИНА",
+      "en": "OLD CAR"
+    },
+    {
+      "ru": "ОХОТНИК",
+      "en": "HUNTER"
+    },
+    {
+      "ru": "ЛЕСОРУБ",
+      "en": "LUMBERJACK"
+    },
+    {
+      "ru": "КОЛДУН",
+      "en": "WIZARD"
+    },
+    {
+      "ru": "ПАДЕНИЕ НА ЗЕМЛЮ",
+      "en": "FALLING TO THE GROUND"
+    },
+    {
+      "ru": "СТАРАЯ ДВЕРЬ",
+      "en": "OLD DOOR"
+    },
+    {
+      "ru": "АД",
+      "en": "HELL"
+    },
+    {
+      "ru": "НОЧНОЙ КЛУБ",
+      "en": "NIGHTCLUB"
+    },
+    {
+      "ru": "КАМЕНЩИК",
+      "en": "MASON"
+    },
+    {
+      "ru": "ХАКЕР",
+      "en": "HACKER"
+    },
+    {
+      "ru": "ЦУНАМИ",
+      "en": "TSUNAMI"
+    },
+    {
+      "ru": "КИНОПРЕМЬЕРА",
+      "en": "MOVIE PREMIERE"
+    },
+    {
+      "ru": "ПЛОХОЙ СОСЕД",
+      "en": "BAD NEIGHBOR"
+    },
+    {
+      "ru": "ПЛЯЖНЫЙ ВОЛЕЙБОЛ",
+      "en": "BEACH VOLLEYBALL"
+    },
+    {
+      "ru": "ЗЕМЛЕТРЯСЕНИЕ",
+      "en": "EARTHQUAKE"
+    },
+    {
+      "ru": "РЕСТЛИНГ",
+      "en": "WRESTLING"
+    },
+    {
+      "ru": "ХОЖДЕНИЕ ПО ЛИСТЬЯМ",
+      "en": "WALKING ON LEAVES"
+    },
+    {
+      "ru": "ИГРУШКИ",
+      "en": "TOYS"
+    },
+    {
+      "ru": "ТРЕНАЖЕРНЫЙ ЗАЛ",
+      "en": "GYM"
+    },
+    {
+      "ru": "ПИСТОЛЕТ С ГЛУШИТЕЛЕМ",
+      "en": "SILENCED PISTOL"
+    },
+    {
+      "ru": "ПАРУСНИК",
+      "en": "SAILBOAT"
+    },
+    {
+      "ru": "КАНАЛИЗАЦИЯ",
+      "en": "SEWER"
+    },
+    {
+      "ru": "ПЕРЕМОТКА",
+      "en": "REWIND"
+    },
+    {
+      "ru": "РЕСТОРАН",
+      "en": "RESTAURANT"
+    },
+    {
+      "ru": "ПОБЕГ ИЗ ТЮРЬМЫ",
+      "en": "PRISON BREAK"
+    },
+    {
+      "ru": "РОДЕО",
+      "en": "RODEO"
+    },
+    {
+      "ru": "ОГРАБЛЕНИЕ ПОЕЗДА",
+      "en": "TRAIN ROBBERY"
+    },
+    {
+      "ru": "СПА",
+      "en": "SPA"
+    },
+    {
+      "ru": "ПУШКА",
+      "en": "CANNON"
+    },
+    {
+      "ru": "МЕТРО",
+      "en": "SUBWAY"
+    },
+    {
+      "ru": "СИНХРОННОЕ ПЛАВАНИЕ",
+      "en": "SYNCHRONIZED SWIMMING"
+    },
+    {
+      "ru": "ВОЗМУЩЕНИЯ",
+      "en": "PROTEST / RIOT"
+    },
+    {
+      "ru": "АВИАКАТАСТРОФА",
+      "en": "PLANE CRASH"
+    },
+    {
+      "ru": "КАЗИНО",
+      "en": "CASINO"
+    },
+    {
+      "ru": "УДАЛЕННАЯ РАБОТА",
+      "en": "REMOTE WORK"
+    },
+    {
+      "ru": "РЭП-БАТТЛ",
+      "en": "RAP BATTLE"
+    },
+    {
+      "ru": "АВАРИЯ",
+      "en": "CAR ACCIDENT"
+    },
+    {
+      "ru": "ПРЫЖОК С ПАРАШЮТОМ",
+      "en": "SKYDIVING"
+    },
+    {
+      "ru": "БОЕВЫЕ ЕДИНОБОРСТВА",
+      "en": "MARTIAL ARTS"
+    },
+    {
+      "ru": "ПЕЩЕРНЫЙ ЧЕЛОВЕК",
+      "en": "CAVEMAN"
+    },
+    {
+      "ru": "БАСКЕТБОЛ",
+      "en": "BASKETBALL"
+    },
+    {
+      "ru": "АРМИЯ",
+      "en": "ARMY"
+    },
+    {
+      "ru": "ХИМИЯ",
+      "en": "CHEMISTRY"
+    },
+    {
+      "ru": "ОПАСНЫЙ РАЙОН",
+      "en": "BAD NEIGHBORHOOD"
+    },
+    {
+      "ru": "СОРОКОНОЖКА НА ВАШЕМ ПЛЕЧЕ",
+      "en": "CENTIPEDE ON YOUR SHOULDER"
+    },
+    {
+      "ru": "ЗЛОЙ ГЕНИЙ",
+      "en": "EVIL GENIUS"
+    },
+    {
+      "ru": "ПЕЩЕРА",
+      "en": "CAVE"
+    },
+    {
+      "ru": "БОЛЬНИЦА",
+      "en": "HOSPITAL"
+    },
+    {
+      "ru": "СКАНДАЛ",
+      "en": "ARGUMENT / SCANDAL"
+    },
+    {
+      "ru": "МЕДОВЫЙ МЕСЯЦ",
+      "en": "HONEYMOON"
+    },
+    {
+      "ru": "ПЛОТНИК",
+      "en": "CARPENTER"
+    },
+    {
+      "ru": "ДРЕЛЬ",
+      "en": "DRILL"
+    },
+    {
+      "ru": "ВКУСНАЯ ЕДА",
+      "en": "DELICIOUS FOOD"
+    },
+    {
+      "ru": "ТЕННИСНЫЙ МАТЧ",
+      "en": "TENNIS MATCH"
+    },
+    {
+      "ru": "ПЛЯЖ",
+      "en": "BEACH"
+    },
+    {
+      "ru": "ПРОБУЖДЕНИЕ",
+      "en": "WAKING UP"
+    },
+    {
+      "ru": "ТРАКТОР",
+      "en": "TRACTOR"
+    },
+    {
+      "ru": "ПЕЙНТБОЛ",
+      "en": "PAINTBALL"
+    },
+    {
+      "ru": "РОМАНТИКА",
+      "en": "ROMANCE"
+    },
+    {
+      "ru": "АТАКА ГИГАНТСКИХ МОНСТРОВ",
+      "en": "GIANT MONSTER ATTACK"
+    },
+    {
+      "ru": "ПОСУДОМОЕЧНАЯ МАШИНА",
+      "en": "DISHWASHER"
+    },
+    {
+      "ru": "ЦЕРКОВЬ",
+      "en": "CHURCH"
+    },
+    {
+      "ru": "ЧЕСОТКА",
+      "en": "ITCHING"
+    },
+    {
+      "ru": "СКОРАЯ ПОМОЩЬ",
+      "en": "AMBULANCE"
+    },
+    {
+      "ru": "МОТОЦИКЛ",
+      "en": "MOTORCYCLE"
+    },
+    {
+      "ru": "КУЗНИЦА",
+      "en": "BLACKSMITH"
+    },
+    {
+      "ru": "УРОК ЙОГИ",
+      "en": "YOGA CLASS"
+    },
+    {
+      "ru": "СПЛЕТНИ",
+      "en": "GOSSIP"
+    },
+    {
+      "ru": "ГОРОД БУДУЩЕГО",
+      "en": "FUTURISTIC CITY"
+    },
+    {
+      "ru": "ФЕРМА",
+      "en": "FARM"
+    },
+    {
+      "ru": "ПОДВОДНОЕ ПЛАВАНИЕ",
+      "en": "SCUBA DIVING"
+    },
+    {
+      "ru": "ПОЛИЦЕЙСКИЙ УЧАСТОК",
+      "en": "POLICE STATION"
+    },
+    {
+      "ru": "ПОРТ",
+      "en": "PORT / HARBOR"
+    },
+    {
+      "ru": "ОТКРЫТИЕ ШАМПАНСКОГО",
+      "en": "OPENING CHAMPAGNE"
+    },
+    {
+      "ru": "БЕГ",
+      "en": "RUNNING"
+    },
+    {
+      "ru": "ФОКУС",
+      "en": "MAGIC TRICK"
+    },
+    {
+      "ru": "РАСКОПКИ СОКРОВИЩ",
+      "en": "TREASURE DIGGING"
+    },
+    {
+      "ru": "ЛЕСОПИЛКА",
+      "en": "SAWMILL"
+    },
+    {
+      "ru": "ТУАЛЕТ",
+      "en": "TOILET"
+    },
+    {
+      "ru": "СТРЕЛЬБА ИЗ ЛУКА",
+      "en": "ARCHERY"
+    },
+    {
+      "ru": "СТРОЙКА",
+      "en": "CONSTRUCTION SITE"
+    },
+    {
+      "ru": "ЗАКЛИНАТЕЛЬ ЗМЕЙ",
+      "en": "SNAKE CHARMER"
+    },
+    {
+      "ru": "ДИДЖЕЙ",
+      "en": "DJ"
+    },
+    {
+      "ru": "БОМБА",
+      "en": "BOMB"
+    },
+    {
+      "ru": "САЛОН КРАСОТЫ",
+      "en": "BEAUTY SALON"
+    },
+    {
+      "ru": "ТЕАТР",
+      "en": "THEATER"
+    },
+    {
+      "ru": "ЛАВИНА",
+      "en": "AVALANCHE"
+    },
+    {
+      "ru": "ДОРОЖНАЯ ПРОБКА",
+      "en": "TRAFFIC JAM"
+    },
+    {
+      "ru": "ЛИФТ",
+      "en": "ELEVATOR"
+    },
+    {
+      "ru": "ПУЛЕМЕТ",
+      "en": "MACHINE GUN"
+    },
+    {
+      "ru": "ВОЙНА",
+      "en": "WAR"
+    },
+    {
+      "ru": "ДЕВИЧНИК",
+      "en": "BACHELORETTE PARTY"
+    },
+    {
+      "ru": "СУДЕБНОЕ ЗАСЕДАНИЕ",
+      "en": "COURT TRIAL"
+    },
+    {
+      "ru": "СЕРДЦЕБИЕНИЕ",
+      "en": "HEARTBEAT"
+    },
+    {
+      "ru": "ЖЕЛЕЗНОДОРОЖНЫЙ ПЕРЕЕЗД",
+      "en": "RAILROAD CROSSING"
+    },
+    {
+      "ru": "ПОДВОДНАЯ ЛОДКА",
+      "en": "SUBMARINE"
+    },
+    {
+      "ru": "ДУШ",
+      "en": "SHOWER"
+    },
+    {
+      "ru": "ИЗВЕРЖЕНИЕ ВУЛКАНА",
+      "en": "VOLCANO ERUPTION"
+    },
+    {
+      "ru": "ПУСТЫНЯ",
+      "en": "DESERT"
+    },
+    {
+      "ru": "ОГРАБЛЕНИЕ БАНКА",
+      "en": "BANK ROBBERY"
+    },
+    {
+      "ru": "ТЕЛЕПОРТАЦИЯ",
+      "en": "TELEPORTATION"
+    },
+    {
+      "ru": "ЗОМБИ-АПОКАЛИПСИС",
+      "en": "ZOMBIE APOCALYPSE"
+    },
+    {
+      "ru": "КОРОТКОЕ ЗАМЫКАНИЕ",
+      "en": "SHORT CIRCUIT"
+    },
+    {
+      "ru": "КОВБОЙ",
+      "en": "COWBOY"
+    },
+    {
+      "ru": "САФАРИ",
+      "en": "SAFARI"
+    },
+    {
+      "ru": "УВОЛЬНЕНИЕ",
+      "en": "GETTING FIRED"
+    },
+    {
+      "ru": "ПУТЕШЕСТВИЕ ВО ВРЕМЕНИ",
+      "en": "TIME TRAVEL"
+    },
+    {
+      "ru": "РАДИО",
+      "en": "RADIO"
+    },
+    {
+      "ru": "РЫБАК",
+      "en": "FISHERMAN"
+    },
+    {
+      "ru": "ПАРК РАЗВЛЕЧЕНИЙ",
+      "en": "AMUSEMENT PARK"
+    },
+    {
+      "ru": "ПАРОМ",
+      "en": "FERRY"
+    },
+    {
+      "ru": "ОГНЕМЕТ",
+      "en": "FLAMETHROWER"
+    },
+    {
+      "ru": "ОБЕЗЬЯНА С ГРАНАТОЙ",
+      "en": "MONKEY WITH A GRENADE"
+    },
+    {
+      "ru": "ДЖУНГЛИ",
+      "en": "JUNGLE"
+    },
+    {
+      "ru": "АЭРОПОРТ",
+      "en": "AIRPORT"
+    },
+    {
+      "ru": "УБОРКА",
+      "en": "CLEANING"
+    },
+    {
+      "ru": "СТИРКА",
+      "en": "LAUNDRY"
+    },
+    {
+      "ru": "ВЕРТОЛЕТ",
+      "en": "HELICOPTER"
+    },
+    {
+      "ru": "ИЛЛЮЗИОНИСТ",
+      "en": "MAGICIAN"
+    },
+    {
+      "ru": "БИТВА С ДРАКОНОМ",
+      "en": "DRAGON FIGHT"
+    },
+    {
+      "ru": "ИНОПЛАНЕТНЫЙ КОНТАКТ",
+      "en": "ALIEN CONTACT"
+    },
+    {
+      "ru": "КОСТЕР",
+      "en": "CAMPFIRE"
+    },
+    {
+      "ru": "ВЕЛОСИПЕД",
+      "en": "BICYCLE"
+    },
+    {
+      "ru": "ИНОПЛАНЕТНАЯ ТЕХНОЛОГИЯ",
+      "en": "ALIEN TECHNOLOGY"
+    },
+    {
+      "ru": "ДЕДУШКА НА КРЕСЛЕ-КАЧАЛКЕ",
+      "en": "GRANDPA IN A ROCKING CHAIR"
+    },
+    {
+      "ru": "ЧИСТКА ЗУБОВ",
+      "en": "BRUSHING TEETH"
+    }
+  ]
+}
